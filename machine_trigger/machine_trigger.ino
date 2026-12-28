@@ -11,10 +11,12 @@ constexpr uint32_t SENSOR_DEBOUNCE_MS = 10;
 constexpr uint32_t RELAY_DEAD_TIME_MS = 100;
 constexpr uint32_t MIN_REVERSAL_INTERVAL_MS = 800;
 constexpr uint32_t SENSOR_RELEASE_TIMEOUT_MS = 800;
+constexpr uint32_t FAULT_LED_HALF_PERIOD_MS = 250;
 
-// No measured stroke time is available. Zero inhibits starting until configured.
+// Provisional 60 s operational watchdog; tune to the measured stroke duration.
+// Zero explicitly inhibits starting (useful during commissioning).
 #ifndef MACHINE_MAX_STROKE_MS
-#define MACHINE_MAX_STROKE_MS 0UL
+#define MACHINE_MAX_STROKE_MS 60000UL
 #endif
 constexpr uint32_t MAX_STROKE_MS = MACHINE_MAX_STROKE_MS;
 static_assert(MAX_STROKE_MS == 0 || MAX_STROKE_MS > SENSOR_RELEASE_TIMEOUT_MS,
@@ -58,8 +60,10 @@ Motion motion = Motion::Stopped;
 Direction direction = Direction::A;
 bool buttonArmed = false;
 bool sensorCleared = false;
+bool firstPartialStroke = false;
 uint32_t reversalAt = 0;
 uint32_t movingAt = 0;
+uint32_t faultAt = 0;
 
 void allRelaysOff() {
   digitalWrite(DIRECTION_A_PIN, LOW);
@@ -69,6 +73,7 @@ void allRelaysOff() {
 void stopMotion(bool fault) {
   allRelaysOff();
   motion = fault ? Motion::Fault : Motion::Stopped;
+  if (fault) faultAt = millis();
   digitalWrite(LED_BUILTIN, LOW);
 }
 
@@ -117,15 +122,22 @@ void loop() {
   }
   if (buttonArmed && button.stable && button.settled(now, BUTTON_DEBOUNCE_MS)) {
     buttonArmed = false;
-    if (motion == Motion::Stopped && MAX_STROKE_MS != 0 && sensor.stable &&
+    if (motion == Motion::Stopped && MAX_STROKE_MS != 0 &&
         sensor.settled(now, SENSOR_DEBOUNCE_MS)) {
-      // Start only at the known initial endpoint (D5 moves away from it).
-      // The one sensor cannot identify which physical endpoint is present.
+      // Start in direction A from any position. A start between endpoints
+      // may reach the first endpoint before the normal reversal interval.
+      firstPartialStroke = !sensor.stable;
       requestDirection(Direction::A, now);
     }
   }
 
-  if (motion == Motion::Stopped || motion == Motion::Fault) {
+  if (motion == Motion::Fault) {
+    // A blinking LED distinguishes a latched fault from an ordinary stop.
+    digitalWrite(LED_BUILTIN,
+                 (uint32_t(now - faultAt) / FAULT_LED_HALF_PERIOD_MS) % 2 ? HIGH : LOW);
+    return;
+  }
+  if (motion == Motion::Stopped) {
     return;
   }
 
@@ -139,10 +151,11 @@ void loop() {
     sensorCleared = true;
   } else if (sensorCleared) {
     if (motion != Motion::Moving ||
-        !elapsed(now, reversalAt, MIN_REVERSAL_INTERVAL_MS)) {
+        (!firstPartialStroke && !elapsed(now, reversalAt, MIN_REVERSAL_INTERVAL_MS))) {
       stopMotion(true);  // Unexpectedly early second endpoint / interference.
       return;
     }
+    firstPartialStroke = false;
     requestDirection(direction == Direction::A ? Direction::B : Direction::A, now);
     return;
   }

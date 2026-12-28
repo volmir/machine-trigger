@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="760" viewBox="0 0 1120 760" role="img" aria-labelledby="title description">
+  <title id="title">Machine Trigger — controller connection diagram</title>
+  <desc id="description">Arduino Nano D2 receives the 5 V compatible proximity sensor signal via a verified interface; D3 connects to a momentary button to ground. D5 and D11 command relay modules through compatible interfaces. Power and protective controls require hardware verification.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#126c8c"/></marker>
+    <style>
+      text { font-family: Arial, Helvetica, sans-serif; fill: #202f3b; }
+      .title { font-size: 30px; font-weight: 700; }
+      .sub { font-size: 15px; fill: #526371; }
+      .head { font-size: 18px; font-weight: 700; }
+      .body { font-size: 14px; }
+      .small { font-size: 12px; fill: #526371; }
+      .pin { font-size: 16px; font-weight: 700; }
+      .card { fill: #fff; stroke: #8ca2b1; stroke-width: 1.5; rx: 8; }
+      .board { fill: #e8f4f3; stroke: #24766d; stroke-width: 2; rx: 12; }
+      .interface { fill: #f3f7fa; stroke: #7999ad; stroke-width: 1.5; rx: 7; }
+      .signal { fill: none; stroke: #126c8c; stroke-width: 2.5; stroke-linejoin: round; }
+      .ground { fill: none; stroke: #526371; stroke-width: 2; }
+      .power { fill: #fff8e9; stroke: #bd8d31; stroke-width: 1.5; rx: 8; }
+      .danger { fill: #fff3ef; stroke: #c97b65; stroke-width: 1.5; rx: 8; }
+      .node { fill: #126c8c; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="1120" height="760" fill="#f8fafb"/>
+  <text class="title" x="30" y="46">Machine Trigger — controller connections</text>
+  <text class="sub" x="30" y="72">Arduino Nano · Hydraulic longitudinal table feed · Revised functional diagram</text>
+  <line x1="30" y1="89" x2="1090" y2="89" stroke="#cfdae0"/>
+
+  <!-- Input devices -->
+  <rect class="card" x="30" y="115" width="211" height="113"/>
+  <text class="head" x="47" y="143">SN04-N2 sensor</text>
+  <text class="body" x="47" y="165">Inductive · NPN NC*</text>
+  <text class="small" x="47" y="187">Supply: verify actual unit</text>
+  <text class="body" x="47" y="211">SIG</text>
+  <circle class="node" cx="241" cy="205" r="4"/>
+  <rect class="interface" x="267" y="153" width="174" height="77"/>
+  <text class="body" x="354" y="176" text-anchor="middle" font-weight="700">Input interface</text>
+  <text class="small" x="354" y="195" text-anchor="middle">Verify 0–5 V logic</text>
+  <text class="small" x="354" y="212" text-anchor="middle">HIGH = endpoint</text>
+  <path class="signal" d="M241 205H267"/>
+  <path class="signal" d="M441 205H480" marker-end="url(#arrow)"/>
+
+  <rect class="card" x="30" y="266" width="211" height="111"/>
+  <text class="head" x="47" y="293">Start / stop button</text>
+  <text class="body" x="47" y="314">Momentary, normally open</text>
+  <circle cx="158" cy="341" r="4" fill="white" stroke="#526371" stroke-width="2"/>
+  <circle cx="207" cy="341" r="4" fill="white" stroke="#526371" stroke-width="2"/>
+  <path class="ground" d="M162 341L202 329M154 341H110V354M100 354H120M104 359H116M108 364H112"/>
+  <text class="small" x="48" y="345">GND</text>
+  <path class="signal" d="M211 341H254V289H480" marker-end="url(#arrow)"/>
+
+  <!-- Nano and port names -->
+  <rect class="board" x="480" y="115" width="235" height="347"/>
+  <text class="head" x="597.5" y="145" text-anchor="middle">Arduino Nano</text>
+  <text class="small" x="597.5" y="164" text-anchor="middle">5 V logic (classic Nano)</text>
+  <circle class="node" cx="480" cy="205" r="4"/>
+  <text class="pin" x="496" y="200">D2</text>
+  <text class="small" x="496" y="219">INPUT_PULLUP</text>
+  <circle class="node" cx="480" cy="289" r="4"/>
+  <text class="pin" x="496" y="284">D3</text>
+  <text class="small" x="496" y="303">INPUT_PULLUP</text>
+  <circle class="node" cx="715" cy="205" r="4"/>
+  <text class="pin" x="699" y="200" text-anchor="end">D5</text>
+  <text class="small" x="699" y="219" text-anchor="end">Direction A</text>
+  <circle class="node" cx="715" cy="289" r="4"/>
+  <text class="pin" x="699" y="284" text-anchor="end">D11</text>
+  <text class="small" x="699" y="303" text-anchor="end">Direction B</text>
+  <line x1="496" y1="330" x2="699" y2="330" stroke="#b3d2cf"/>
+  <circle cx="507" cy="354" r="6" fill="#46a36b" stroke="#24766d"/>
+  <text class="body" x="521" y="359">D13 · LED status</text>
+  <text class="small" x="521" y="377">Steady / off / blinking fault</text>
+  <text class="body" x="496" y="400">VIN / GND</text>
+  <text class="small" x="496" y="418">Supply per board rating</text>
+  <text class="small" x="496" y="440">Both relay commands LOW at stop</text>
+
+  <!-- Outputs -->
+  <rect class="card" x="778" y="153" width="312" height="88"/>
+  <text class="head" x="795" y="180">Relay module · Direction A</text>
+  <text class="body" x="795" y="202">D5 → SIG · HIGH command</text>
+  <text class="small" x="795" y="221">Relay 2 in original drawing</text>
+  <path class="signal" d="M715 205H778" marker-end="url(#arrow)"/>
+  <rect class="card" x="778" y="251" width="312" height="88"/>
+  <text class="head" x="795" y="278">Relay module · Direction B</text>
+  <text class="body" x="795" y="300">D11 → SIG · HIGH command</text>
+  <text class="small" x="795" y="319">Relay 1 in original drawing</text>
+  <path class="signal" d="M715 289H778" marker-end="url(#arrow)"/>
+  <rect class="interface" x="778" y="357" width="312" height="105"/>
+  <text class="head" x="795" y="384">Relay / valve interface</text>
+  <text class="body" x="795" y="407">Verify logic, coil supply, interlock</text>
+  <text class="body" x="795" y="427">and de-energized stopping state.</text>
+  <text class="small" x="795" y="447">Contact and hydraulic circuits not shown.</text>
+
+  <!-- Power summary, deliberately separate from logic signals -->
+  <rect class="power" x="30" y="485" width="1060" height="115"/>
+  <text class="head" x="48" y="512">Power and reference connections — verify before wiring</text>
+  <line x1="48" y1="523" x2="1072" y2="523" stroke="#e1cfa6"/>
+  <text class="body" x="48" y="546" font-weight="700">12 V DC source</text>
+  <text class="small" x="48" y="566">Original design; verify capacity</text>
+  <text class="small" x="48" y="583">and protection.</text>
+  <text class="body" x="306" y="546" font-weight="700">Nano power</text>
+  <text class="small" x="306" y="566">Board-rated regulated supply</text>
+  <text class="small" x="306" y="583">or appropriate VIN voltage.</text>
+  <text class="body" x="574" y="546" font-weight="700">Sensor / relay power</text>
+  <text class="small" x="574" y="566">Use verified module ratings.</text>
+  <text class="small" x="574" y="583">No higher-voltage GPIO signals.</text>
+  <text class="body" x="854" y="546" font-weight="700">GND / reference</text>
+  <text class="small" x="854" y="566">Common reference only for</text>
+  <text class="small" x="854" y="583">non-isolated interfaces.</text>
+
+  <rect class="danger" x="30" y="616" width="1060" height="89"/>
+  <text class="head" x="48" y="644">Independent machine protection required</text>
+  <text class="body" x="48" y="665">Emergency stop, overtravel protection and hardware interlock must operate independently of this sketch.</text>
+  <text class="body" x="48" y="685">This is a functional reference, not a validated installation or safety circuit.</text>
+  <text class="small" x="30" y="734">* SN04-N2 variants differ; the original diagram shows 5 V sensor supply, which is not established as suitable.</text>
+</svg>
