@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="760" viewBox="0 0 1120 760" role="img" aria-labelledby="title description">
   <title id="title">Machine Trigger — controller connection diagram</title>
-  <desc id="description">Arduino Nano D2 receives the 5 V compatible proximity sensor signal via a verified interface; D3 connects to a momentary button to ground. D5 and D11 command relay modules through compatible interfaces. Power and protective controls require hardware verification.</desc>
+  <desc id="description">Arduino Nano D2 receives a board-compatible shared endpoint signal through a suitable interface. D3 is a momentary button to ground. Direction A and B command the external drive. Power and protective controls require hardware verification.</desc>
   <defs>
     <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#126c8c"/></marker>
     <style>
@@ -23,20 +23,20 @@
   </defs>
   <rect x="0" y="0" width="1120" height="760" fill="#f8fafb"/>
   <text class="title" x="30" y="46">Machine Trigger — controller connections</text>
-  <text class="sub" x="30" y="72">Arduino Nano · Hydraulic longitudinal table feed · Revised functional diagram</text>
+  <text class="sub" x="30" y="72">Universal reciprocating controller · Default Arduino Nano connections</text>
   <line x1="30" y1="89" x2="1090" y2="89" stroke="#cfdae0"/>
 
   <!-- Input devices -->
   <rect class="card" x="30" y="115" width="211" height="113"/>
-  <text class="head" x="47" y="143">SN04-N2 sensor</text>
-  <text class="body" x="47" y="165">Inductive · NPN NC*</text>
-  <text class="small" x="47" y="187">Supply: verify actual unit</text>
+  <text class="head" x="47" y="143">Endpoint signal</text>
+  <text class="body" x="47" y="165">Shared sensing channel</text>
+  <text class="small" x="47" y="187">One signal at both ends</text>
   <text class="body" x="47" y="211">SIG</text>
   <circle class="node" cx="241" cy="205" r="4"/>
   <rect class="interface" x="267" y="153" width="174" height="77"/>
   <text class="body" x="354" y="176" text-anchor="middle" font-weight="700">Input interface</text>
   <text class="small" x="354" y="195" text-anchor="middle">Verify 0–5 V logic</text>
-  <text class="small" x="354" y="212" text-anchor="middle">HIGH = endpoint</text>
+  <text class="small" x="354" y="212" text-anchor="middle">HIGH = active (default)</text>
   <path class="signal" d="M241 205H267"/>
   <path class="signal" d="M441 205H480" marker-end="url(#arrow)"/>
 
@@ -71,36 +71,36 @@
   <text class="small" x="521" y="377">Steady / off / blinking fault</text>
   <text class="body" x="496" y="400">VIN / GND</text>
   <text class="small" x="496" y="418">Supply per board rating</text>
-  <text class="small" x="496" y="440">Both relay commands LOW at stop</text>
+  <text class="small" x="496" y="440">Both commands inactive at stop</text>
 
   <!-- Outputs -->
   <rect class="card" x="778" y="153" width="312" height="88"/>
-  <text class="head" x="795" y="180">Relay module · Direction A</text>
-  <text class="body" x="795" y="202">D5 → SIG · HIGH command</text>
-  <text class="small" x="795" y="221">Relay 2 in original drawing</text>
+  <text class="head" x="795" y="180">Direction driver A</text>
+  <text class="body" x="795" y="202">D5 → command · HIGH default</text>
+  <text class="small" x="795" y="221">Initial direction</text>
   <path class="signal" d="M715 205H778" marker-end="url(#arrow)"/>
   <rect class="card" x="778" y="251" width="312" height="88"/>
-  <text class="head" x="795" y="278">Relay module · Direction B</text>
-  <text class="body" x="795" y="300">D11 → SIG · HIGH command</text>
-  <text class="small" x="795" y="319">Relay 1 in original drawing</text>
+  <text class="head" x="795" y="278">Direction driver B</text>
+  <text class="body" x="795" y="300">D11 → command · HIGH default</text>
+  <text class="small" x="795" y="319">Opposite direction</text>
   <path class="signal" d="M715 289H778" marker-end="url(#arrow)"/>
   <rect class="interface" x="778" y="357" width="312" height="105"/>
-  <text class="head" x="795" y="384">Relay / valve interface</text>
-  <text class="body" x="795" y="407">Verify logic, coil supply, interlock</text>
+  <text class="head" x="795" y="384">External drive interface</text>
+  <text class="body" x="795" y="407">Verify levels, power, interlock</text>
   <text class="body" x="795" y="427">and de-energized stopping state.</text>
-  <text class="small" x="795" y="447">Contact and hydraulic circuits not shown.</text>
+  <text class="small" x="795" y="447">Power circuit and actuator not shown.</text>
 
   <!-- Power summary, deliberately separate from logic signals -->
   <rect class="power" x="30" y="485" width="1060" height="115"/>
   <text class="head" x="48" y="512">Power and reference connections — verify before wiring</text>
   <line x1="48" y1="523" x2="1072" y2="523" stroke="#e1cfa6"/>
-  <text class="body" x="48" y="546" font-weight="700">12 V DC source</text>
-  <text class="small" x="48" y="566">Original design; verify capacity</text>
+  <text class="body" x="48" y="546" font-weight="700">Device power source</text>
+  <text class="small" x="48" y="566">Verify voltage and capacity</text>
   <text class="small" x="48" y="583">and protection.</text>
   <text class="body" x="306" y="546" font-weight="700">Nano power</text>
   <text class="small" x="306" y="566">Board-rated regulated supply</text>
   <text class="small" x="306" y="583">or appropriate VIN voltage.</text>
-  <text class="body" x="574" y="546" font-weight="700">Sensor / relay power</text>
+  <text class="body" x="574" y="546" font-weight="700">Sensor / drive power</text>
   <text class="small" x="574" y="566">Use verified module ratings.</text>
   <text class="small" x="574" y="583">No higher-voltage GPIO signals.</text>
   <text class="body" x="854" y="546" font-weight="700">GND / reference</text>
@@ -111,5 +111,5 @@
   <text class="head" x="48" y="644">Independent machine protection required</text>
   <text class="body" x="48" y="665">Emergency stop, overtravel protection and hardware interlock must operate independently of this sketch.</text>
   <text class="body" x="48" y="685">This is a functional reference, not a validated installation or safety circuit.</text>
-  <text class="small" x="30" y="734">* SN04-N2 variants differ; the original diagram shows 5 V sensor supply, which is not established as suitable.</text>
+  <text class="small" x="30" y="734">Default active levels are configurable in config.h. Validate the actual electrical interface and independent protection.</text>
 </svg>

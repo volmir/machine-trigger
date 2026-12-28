@@ -1,100 +1,96 @@
-# Machine Trigger — hydraulic surface grinder table controller
+# Machine Trigger — universal reciprocating motion controller
 
 [Русская документация](README.ru.md) · [MIT License](LICENSE)
 
-Arduino Nano firmware for automatic reciprocating motion of the longitudinal
-table of a DIY miniature surface grinder. The controller reads one inductive
-proximity sensor actuated at two adjustable travel endpoints, and alternates
-two relay commands for the hydraulic feed. A push button starts/stops the
-cycle; the built-in LED is steady during an active cycle (including reversal
-pauses), off when stopped, and blinks on a latched fault.
+Arduino firmware for automatic back-and-forth motion of a device between
+two travel endpoints. A shared endpoint signal triggers direction reversal,
+two mutually exclusive outputs command the directions, and a momentary button
+starts or stops the cycle. No position measurement, homing, or speed regulation
+is required by the controller.
 
-This project documents the hydraulic version developed in 2020. The earlier
-stepper-motor design used a separate [grinding-machine sketch](https://github.com/volmir/grinding-machine).
-It is not the same firmware.
+Applications include grinding and milling table feeds, linear traverses,
+reciprocating mechanisms and cycling/test rigs. A suitable external drive
+interface is required; the controller does not directly drive a motor, valve
+or power load. It is not a full CNC or safety controller.
 
-## Demonstration
+## Connections
 
-[![Hydraulic and electronic table feed demonstration](https://img.youtube.com/vi/E0V9qTKQ1cE/hqdefault.jpg)](https://www.youtube.com/watch?v=E0V9qTKQ1cE)
+![Functional connection diagram](docs/wiring.svg)
 
-- [Hydraulic and electronic feed — assembly and testing (December 2020)](https://www.youtube.com/watch?v=E0V9qTKQ1cE)
-- [Original miniature surface grinder — build series](https://www.youtube.com/playlist?list=PLGU7YpRq7NqgpB_jtMYdQ_GliKjCo_M_5)
-- [Improved surface grinder — version 2 build series](https://www.youtube.com/playlist?list=PLGU7YpRq7NqitiAtJttXj5vuD-kcdwO09)
-- [Version 2 — electrical cabinet and control panel](https://www.youtube.com/watch?v=3fqWvVpGGjY)
+The default pinout and levels match the original Arduino Nano installation.
 
-## Hardware and connections
-
-![Revised controller connection diagram](docs/wiring.svg)
-
-The [revised functional diagram](docs/wiring.svg) describes the verified GPIO assignments and the interfaces that require hardware verification. The historical [hand-drawn wiring diagram](docs/original/shema.jpg) is retained unmodified as a project
-record, not a fully validated wiring plan. It shows an Arduino Nano, an
-SN04-N2 NPN inductive sensor, a button, two relay modules and a 12 V supply.
-
-| Arduino Nano pin | Function | Firmware assumption |
+| Arduino Nano pin | Function | Default |
 | --- | --- | --- |
-| D2 | Endpoint sensor | INPUT_PULLUP, HIGH = active |
-| D3 | Momentary start/stop button | INPUT_PULLUP, LOW = pressed |
-| D5 | Direction A (relay 2 in the drawing) | HIGH = command ON |
-| D11 | Direction B (relay 1 in the drawing) | HIGH = command ON |
-| D13 | Built-in LED | Steady = active; blinking = fault; off = stopped |
+| D2 | Shared endpoint signal | INPUT_PULLUP, active HIGH |
+| D3 | Momentary start/stop button | INPUT_PULLUP, pressed LOW |
+| D5 | Direction A (initial direction) | Active HIGH |
+| D11 | Direction B | Active HIGH |
+| D13 | Status LED | Steady: running; blinking: fault; off: stopped |
 
-The drawing's relay numbering is opposite to the old sketch's variable names.
-The physical GPIO assignments are unchanged; the code now uses direction A/B
-rather than ambiguous relay numbers. Verify the actual installation.
+Use a compatible sensor interface that produces a stable activation at each
+endpoint and releases between endpoints. The software accepts one logical
+endpoint input, not two independent endstop channels. Different electrical
+interfaces, relay modules or direction drivers may require adaptation.
+Only connect signals compatible with the board's input voltage and output
+current ratings. The direction outputs must command an external driver or
+interface; they are not power outputs.
 
-**Hardware review required:** The historical drawing appears to supply the
-sensor from 5 V; a published [SN04-N2 datasheet](https://cms.katranji.com/web/content/1603201)
-specifies 10–30 V DC for that variant. Verify the exact sensor's rating and
-signal interface. Do not connect a higher-voltage signal directly to the Arduino.
-Confirm the relay input polarity, contact logic, valve neutral position, release
-time, noise suppression and the actual effect of both commands being LOW.
+## How it works
 
-## Controller behavior
+1. After power-up the controller is stopped. A held button cannot start it.
+2. A fresh press starts direction A from any position; a stable endpoint level
+   (active or inactive) is accepted. No homing is required.
+3. At an endpoint, after the 10 ms input filter, the current direction is
+   switched off. Both commands stay inactive for 100 ms before the opposite
+   direction is enabled.
+4. The endpoint input must become inactive before another activation is
+   accepted. The initial partial stroke may be shorter than the minimum
+   reversal interval. Subsequent commands must be at least 200 ms apart.
+   This interval includes the 100 ms dead time and is not an extra endpoint dwell.
+5. The cycle repeats until the button is pressed again or a fault is detected.
+   After release of the start button, the next press stops immediately in
+   software, including during the dead time.
+6. A stuck active input, an unexpectedly early activation, or exceeding the
+   maximum travel time latches a fault and commands both outputs inactive.
+   The LED blinks. Reset only after investigating the cause.
 
-- No motion after reset, even with the button held.
-- Start is permitted from any table position, with either stable sensor level.
-  The first commanded direction is always D5 (A). The table may be repositioned
-  manually while stopped; no homing is required. A shared sensor cannot identify
-  which physical endpoint is present or confirm that D5 moves away from it.
-- A debounced press requests direction A; both outputs remain LOW for at
-  least 100 ms before D5 becomes HIGH.
-- A stable LOW, followed by a stable HIGH, signals the next endpoint.
-  Both relay commands turn OFF before the opposite direction is enabled.
-  The first partial stroke (starting with LOW) may reach an endpoint sooner
-  than 800 ms; the minimum reversal interval applies to subsequent full strokes.
-- A held HIGH does not repeatedly reverse the table. Failure to clear the
-  endpoint, an implausibly early next endpoint, or exceeding the configured
-  travel time latches a fault and commands both outputs LOW.
-- Once the start button has been released, the next press stops immediately
-  in software, even during a reversal pause. Faults require a controller reset
-  after the cause has been investigated. A fresh button press can restart
-  from any position, including mid-stroke; it always requests direction A.
+The firmware only switches direction commands. The physical pause, stopping
+distance, and achievable stroke duration depend on the actuator and mechanics.
+The single endpoint signal cannot identify the physical end or establish an
+absolute position.
 
 ## Configuration and build
 
 Open [machine_trigger/machine_trigger.ino](machine_trigger/machine_trigger.ino)
-in the Arduino IDE, choose Arduino Nano and the processor matching the board.
-No third-party Arduino libraries are required.
+in Arduino IDE, select the board and processor (originally Arduino Nano).
+No third-party Arduino libraries are required. The defaults are usable without
+editing the firmware for a compatible setup.
+
+All wiring and timing settings are in [config.h](machine_trigger/config.h).
 
 | Setting | Default | Meaning |
 | --- | ---: | --- |
-| BUTTON_DEBOUNCE_MS | 30 ms | Stable press/release for start and rearming |
-| SENSOR_DEBOUNCE_MS | 10 ms | Stable endpoint input |
-| RELAY_DEAD_TIME_MS | 100 ms | Both direction outputs LOW before energizing one |
-| MIN_REVERSAL_INTERVAL_MS | 800 ms | Minimum time between direction requests after the initial partial stroke |
-| SENSOR_RELEASE_TIMEOUT_MS | 800 ms | Maximum time to clear the sensor after energizing a direction |
-| MACHINE_MAX_STROKE_MS | 60,000 ms (60 s) | Operational timeout for one stroke; zero explicitly inhibits starting |
+| SENSOR_PIN | D2 | Shared endpoint input |
+| BUTTON_PIN | D3 | Momentary active-low button |
+| DIRECTION_A_PIN | D5 | First direction on each start |
+| DIRECTION_B_PIN | D11 | Opposite direction |
+| MACHINE_SENSOR_ACTIVE_LEVEL | HIGH | Configurable HIGH/LOW |
+| MACHINE_OUTPUT_ACTIVE_LEVEL | HIGH | Configurable HIGH/LOW for both direction outputs |
+| BUTTON_DEBOUNCE_MS | 30 ms | Start and rearming filter |
+| SENSOR_DEBOUNCE_MS | 10 ms | Endpoint filter |
+| RELAY_DEAD_TIME_MS | 100 ms | Both direction outputs inactive before enabling one |
+| MIN_REVERSAL_INTERVAL_MS | 200 ms | Minimum time between direction commands, except initial partial stroke |
+| SENSOR_RELEASE_TIMEOUT_MS | 800 ms | Maximum time to release the endpoint after energizing a direction |
+| MACHINE_MAX_STROKE_MS | 120,000 ms (120 s) | Operational timeout for one travel stroke; zero explicitly inhibits starting |
 
-The sketch starts without changing configuration. MACHINE_MAX_STROKE_MS defaults
-to 60 seconds as a provisional operational watchdog (not an overtravel protection).
-For the actual machine, verify and tune it to the maximum expected stroke duration
-(milliseconds, greater than the sensor-release timeout), considering both adjustable
-stroke length and hydraulic speed. Setting it to zero explicitly inhibits starting.
-The old 100/800 ms timing values are retained as initial assumptions, not as
-validated machine limits. Verify all timing parameters and sensor pulse width;
-the 10 ms filter must not suppress a valid endpoint signal.
+The 120-second default is a provisional operational watchdog, not the dwell
+at an endpoint or a physical overtravel protection. Verify and tune it for the
+actual device (greater than the endpoint release timeout). Select dead time based
+on the real drive's switching characteristics, and verify that the input filter
+does not suppress a valid endpoint signal. Use appropriate hardware
+inactive levels during power-up and reset, particularly with active-low modules.
 
-Optional Arduino CLI syntax (after installing Arduino AVR Boards):
+Arduino CLI build with Arduino AVR Boards installed:
 
 ```sh
 arduino-cli compile --fqbn arduino:avr:nano machine_trigger
@@ -102,34 +98,54 @@ arduino-cli compile --fqbn arduino:avr:nano machine_trigger
 
 ## Verification without hardware
 
-Run the native C++11 tests from the repository root:
-
 ```sh
 sh tests/run.sh
 ```
 
-The tests compile the actual sketch against fake Arduino GPIO and a simulated
-32-bit clock, checking 16 scenarios with both the default 60,000 ms limit and
-a simulated 3,000 ms limit, plus startup inhibition when the limit is explicitly
-set to zero. The test-specific 3,000 ms override is not a recommended machine setting. The tests assert relay-command exclusivity at
-every GPIO write, not just at the end of loop iterations. They do not measure
-real contacts, valves, hydraulic response or actual stopping distance.
+Requires a native C++11 compiler. The actual firmware is tested against mock
+Arduino GPIO and a simulated 32-bit clock. The suite covers 18 scenarios each
+for the default 120-second timeout, an accelerated 3-second test timeout, and
+an active-low sensor/output configuration with the accelerated timeout. A
+separate test confirms explicit zero-timeout startup inhibition. Tests check
+mutual exclusion at every GPIO write, dead time, repeating 500 ms full strokes,
+the exact 200 ms boundary, button behavior, sensor faults and clock rollover.
+No test timeout should be treated as a validated setting for a real mechanism.
+
+## Original application: hydraulic surface grinder
+
+The controller originated in 2020 as an automatic longitudinal table feed for
+a DIY miniature surface grinder. Its Arduino Nano, SN04-N2 NPN inductive
+sensor, button, two relay modules and 12 V supply are documented in the
+[original hand-drawn wiring diagram](docs/original/shema.jpg), retained unchanged.
+D5 is relay 2 in that drawing and D11 is relay 1; the firmware uses A/B labels
+to avoid numbering ambiguity. The earlier stepper-motor design used a separate
+[grinding-machine sketch](https://github.com/volmir/grinding-machine).
+
+Videos:
+
+- [Hydraulic and electronic feed — assembly and testing (December 2020)](https://www.youtube.com/watch?v=E0V9qTKQ1cE)
+- [Original miniature surface grinder — build series](https://www.youtube.com/playlist?list=PLGU7YpRq7NqgpB_jtMYdQ_GliKjCo_M_5)
+- [Improved surface grinder — version 2 build series](https://www.youtube.com/playlist?list=PLGU7YpRq7NqitiAtJttXj5vuD-kcdwO09)
+- [Version 2 — electrical cabinet and control panel](https://www.youtube.com/watch?v=3fqWvVpGGjY)
+
+The original drawing appears to supply the SN04-N2 sensor from 5 V; a published
+[SN04-N2 datasheet](https://cms.katranji.com/web/content/1603201) specifies
+10–30 V DC for that variant. Verify the actual model and electrical interface;
+the archival drawing is not a validated installation plan.
 
 ## Safety and scope
 
-This is experimental motion-control firmware, not a safety-rated controller.
-Neither the shared endpoint sensor nor the software stop button is an independent
-emergency-stop or overtravel protection. A wiring break may look like an active
-endpoint; a stuck LOW may only be detected via the stroke timeout. A relay or
-valve could remain energized despite a LOW GPIO command. Reset, brownout, or a
-hung microcontroller can also invalidate software assumptions.
+This experimental firmware does not provide safety-rated motion control,
+independent emergency stop, overtravel protection, contact monitoring or
+absolute position feedback. A damaged sensor, welded contact, failed drive,
+brownout or hung microcontroller can invalidate software assumptions. A LOW
+or HIGH GPIO command does not prove that the actuator is actually stopped.
 
-Before operating the machine, have the electrical and hydraulic system reviewed
-by a qualified person, including independent emergency stop and overtravel
-protection, a hardware interlock, and a verified safe loss-of-power condition.
-Test revised firmware first with the actuator power isolated. In particular, at startup with the
-sensor already HIGH, the controller cannot tell whether its initial direction
-moves away from the physical end. Independent overtravel protection is required.
-The original 2020 firmware and wiring remain available in the repository history.
+For real equipment, have a qualified person validate independent emergency stop,
+overtravel protection, hardware interlocking, appropriate signal conditioning
+and a safe loss-of-power condition. Test first with actuator power isolated.
+Starting at an already active endpoint cannot guarantee that direction A
+moves away from that endpoint; independent protection is required.
 
-See [audit and verification notes](AUDIT.md) for the reasoning and remaining checks.
+See [audit and verification notes](AUDIT.md) for historical corrections
+and remaining checks.
