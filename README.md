@@ -2,10 +2,13 @@
 
 [Русская документация](README.ru.md) · [MIT License](LICENSE)
 
-Arduino firmware for automatic back-and-forth motion of a device between
-two travel endpoints. A shared endpoint signal triggers direction reversal,
-two mutually exclusive outputs command the directions, and a momentary button
-starts or stops the cycle. No position measurement, homing, or speed regulation
+**A universal controller for cyclic switching of two mutually exclusive outputs
+in response to a sensor signal, regardless of the actuator's physical operating
+principle.**
+
+Arduino firmware provides automatic back-and-forth motion between two travel
+endpoints: a shared endpoint signal triggers direction reversal, and a momentary
+button starts or stops the cycle. No position measurement, homing, or speed regulation
 is required by the controller.
 
 Applications include grinding and milling table feeds, linear traverses,
