@@ -32,14 +32,14 @@ fault LED indication without energizing the relays, and a deterministic 100,000-
 
 The default endpoint and output polarity and GPIO assignment still match the
 original device. Pins, active levels and timings are centralized in config.h;
-active-low endpoint/driver combinations are also tested. The minimum interval
-between direction requests was reduced from 800 to 200 ms to accommodate shorter
-strokes; the 100 ms break-before-make interval is unchanged. The operational
+active-low endpoint/driver combinations are also tested. The original minimum interval
+between direction requests of 800 ms is retained; the 100 ms break-before-make
+interval is unchanged. The operational
 stroke watchdog increased from 60 to 120 seconds. Neither value is an additional
 dwell at an endpoint or a safety-rated travel limit.
 
-The test suite now includes 18 scenarios per normal configuration, including a
-series of 500 ms strokes and the exact minimum interval boundary. The firmware
+The test suite now includes 19 scenarios per normal configuration, including a
+series of 1000 ms strokes, rejection of a premature 500 ms full stroke, and the exact minimum interval boundary. The firmware
 continues to require one shared endpoint signal with stable release between
 activations, rather than independent endstop channels.
 

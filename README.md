@@ -45,7 +45,7 @@ interface; they are not power outputs.
    direction is enabled.
 4. The endpoint input must become inactive before another activation is
    accepted. The initial partial stroke may be shorter than the minimum
-   reversal interval. Subsequent commands must be at least 200 ms apart.
+   reversal interval. Subsequent commands must be at least 800 ms apart.
    This interval includes the 100 ms dead time and is not an extra endpoint dwell.
 5. The cycle repeats until the button is pressed again or a fault is detected.
    After release of the start button, the next press stops immediately in
@@ -79,7 +79,7 @@ All wiring and timing settings are in [config.h](machine_trigger/config.h).
 | BUTTON_DEBOUNCE_MS | 30 ms | Start and rearming filter |
 | SENSOR_DEBOUNCE_MS | 10 ms | Endpoint filter |
 | RELAY_DEAD_TIME_MS | 100 ms | Both direction outputs inactive before enabling one |
-| MIN_REVERSAL_INTERVAL_MS | 200 ms | Minimum time between direction commands, except initial partial stroke |
+| MIN_REVERSAL_INTERVAL_MS | 800 ms | Minimum time between direction commands, except initial partial stroke |
 | SENSOR_RELEASE_TIMEOUT_MS | 800 ms | Maximum time to release the endpoint after energizing a direction |
 | MACHINE_MAX_STROKE_MS | 120,000 ms (120 s) | Operational timeout for one travel stroke; zero explicitly inhibits starting |
 
@@ -103,12 +103,12 @@ sh tests/run.sh
 ```
 
 Requires a native C++11 compiler. The actual firmware is tested against mock
-Arduino GPIO and a simulated 32-bit clock. The suite covers 18 scenarios each
+Arduino GPIO and a simulated 32-bit clock. The suite covers 19 scenarios each
 for the default 120-second timeout, an accelerated 3-second test timeout, and
 an active-low sensor/output configuration with the accelerated timeout. A
 separate test confirms explicit zero-timeout startup inhibition. Tests check
-mutual exclusion at every GPIO write, dead time, repeating 500 ms full strokes,
-the exact 200 ms boundary, button behavior, sensor faults and clock rollover.
+mutual exclusion at every GPIO write, dead time, repeating 1000 ms full strokes,
+rejection of a premature 500 ms full stroke, the exact 800 ms boundary, button behavior, sensor faults and clock rollover.
 No test timeout should be treated as a validated setting for a real mechanism.
 
 ## Original application: hydraulic surface grinder

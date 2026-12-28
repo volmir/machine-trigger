@@ -77,7 +77,7 @@ int main() {
   // 2. Button bounce and sustained press do not start repeatedly.
   reset(); input[BUTTON_PIN] = LOW; advance(5); input[BUTTON_PIN] = HIGH; advance(5); off();
   press(); advance(100); leaveEndpoint(); advance(1000); assert(aOn()); release();
-  // 3. Start between endpoints; the first endpoint can arrive before the normal 200 ms interval.
+  // 3. Start between endpoints; the first endpoint can arrive before the normal 800 ms interval.
   reset(0, false); start(); reachEndpoint();
   assert(motion == Motion::DeadTime && !aOn() && !bOn());
   advance(100); assert(bOn());
@@ -137,14 +137,14 @@ int main() {
   assert(output[13]); off(); advance(FAULT_LED_HALF_PERIOD_MS);
   assert(!output[13]); off();
 
-  // 17. Repeated short full strokes (500 ms of motion) are valid.
+  // 17. Repeated full strokes (1000 ms of motion) are valid.
   reset(0, false); start(); reachEndpoint();
   for (int i = 0; i < 10; ++i) {
     advance(RELAY_DEAD_TIME_MS);
     assert(motion == Motion::Moving);
     assert(aOn() == (i % 2 != 0));
     assert(bOn() == (i % 2 == 0));
-    leaveEndpoint(); advance(500 - SENSOR_DEBOUNCE_MS - 12);
+    leaveEndpoint(); advance(1000 - SENSOR_DEBOUNCE_MS - 12);
     reachEndpoint();
     assert(motion == Motion::DeadTime && !aOn() && !bOn());
   }
@@ -157,7 +157,12 @@ int main() {
   assert(motion == Motion::DeadTime && uint32_t(clockMs - reversalAt) == 0);
   advance(RELAY_DEAD_TIME_MS); assert(aOn() && !bOn());
 
-  std::printf("18 scenarios passed (stroke watchdog = %lu ms, sensor = %u, outputs = %u)\n",
+  // 19. A subsequent 500 ms full stroke faults instead of reversing too early.
+  reset(0, false); start(); reachEndpoint(); advance(RELAY_DEAD_TIME_MS);
+  leaveEndpoint(); advance(500 - SENSOR_DEBOUNCE_MS - 12); reachEndpoint();
+  assert(motion == Motion::Fault); off();
+
+  std::printf("19 scenarios passed (stroke watchdog = %lu ms, sensor = %u, outputs = %u)\n",
               static_cast<unsigned long>(MAX_STROKE_MS),
               unsigned(SENSOR_ACTIVE_LEVEL), unsigned(OUTPUT_ACTIVE_LEVEL));
 }

@@ -32,7 +32,7 @@ static_assert(SENSOR_PIN != BUTTON_PIN && SENSOR_PIN != DIRECTION_A_PIN &&
 constexpr uint32_t BUTTON_DEBOUNCE_MS = 30;
 constexpr uint32_t SENSOR_DEBOUNCE_MS = 10;
 constexpr uint32_t RELAY_DEAD_TIME_MS = 100;
-constexpr uint32_t MIN_REVERSAL_INTERVAL_MS = 200;
+constexpr uint32_t MIN_REVERSAL_INTERVAL_MS = 800;
 constexpr uint32_t SENSOR_RELEASE_TIMEOUT_MS = 800;
 constexpr uint32_t FAULT_LED_HALF_PERIOD_MS = 250;
 
