@@ -121,8 +121,7 @@ a DIY miniature surface grinder. Its Arduino Nano, SN04-N2 NPN inductive
 sensor, button, two relay modules and 12 V supply are documented in the
 [original hand-drawn wiring diagram](docs/original/shema.jpg), retained unchanged.
 D5 is relay 2 in that drawing and D11 is relay 1; the firmware uses A/B labels
-to avoid numbering ambiguity. The earlier stepper-motor design used a separate
-[grinding-machine sketch](https://github.com/volmir/grinding-machine).
+to avoid numbering ambiguity. The earlier stepper-motor design used separate firmware.
 
 Videos:
 
